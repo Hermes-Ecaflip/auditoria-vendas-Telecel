@@ -22,7 +22,8 @@ jobs:
         env:
           CHAVE: ${{ secrets.CODIGO_TOKEN }}
         run: |
-          [ -n "$CHAVE" ] || { echo "::error::Falta o segredo CODIGO_TOKEN."; exit 1; }
+          # Sem a chave, só funciona enquanto o repositório do código for público.
+          [ -n "$CHAVE" ] || { echo "::warning::Falta o segredo CODIGO_TOKEN."; exit 0; }
           GH_TOKEN="$CHAVE" gh api user --silent || { echo "::error::A chave CODIGO_TOKEN não é aceita ou venceu."; exit 1; }
           GH_TOKEN="$CHAVE" gh api "repos/$CODIGO/releases/latest" --silent || { echo "::error::A chave CODIGO_TOKEN não lê o repositório do código."; exit 1; }
           echo "Chave aceita."
@@ -43,7 +44,7 @@ jobs:
         if: steps.versao.outputs.publicar == 'true'
         env:
           # CODIGO_TOKEN (só leitura) lê o repositório do código, mesmo privado.
-          GH_TOKEN: ${{ secrets.CODIGO_TOKEN }}
+          GH_TOKEN: ${{ secrets.CODIGO_TOKEN || github.token }}
         run: |
           mkdir instalador
           gh release download "${{ steps.versao.outputs.tag }}" -R "$CODIGO" -D instalador -p TelecelBothSetup.exe -p TelecelBothSetup.exe.sha256
