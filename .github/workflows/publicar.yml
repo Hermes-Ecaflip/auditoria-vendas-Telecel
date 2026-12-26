@@ -1,0 +1,51 @@
+# Publica aqui o instalador já testado no repositório do código. Roda quando versao.txt muda.
+name: Publicar instalador
+on:
+  push:
+    branches: [main]
+    paths: [versao.txt, .github/workflows/publicar.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CODIGO: Hermes-Ecaflip/auditoria-vendas-tim
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir a versão pedida
+        id: versao
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versao="$(tr -d '[:space:]' < versao.txt)"
+          [[ "$versao" =~ ^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}$ ]] || { echo "versao.txt inválido."; exit 1; }
+          echo "tag=v$versao" >> "$GITHUB_OUTPUT"
+          if gh release view "v$versao" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v$versao já está publicada."; echo "publicar=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Buscar o instalador e conferir o SHA-256
+        if: steps.versao.outputs.publicar == 'true'
+        env:
+          # CODIGO_TOKEN (só leitura) é necessário quando o repositório do código for privado.
+          GH_TOKEN: ${{ secrets.CODIGO_TOKEN || github.token }}
+        run: |
+          mkdir instalador
+          gh release download "${{ steps.versao.outputs.tag }}" -R "$CODIGO" -D instalador -p TelecelBothSetup.exe -p TelecelBothSetup.exe.sha256
+          cd instalador && sha256sum -c TelecelBothSetup.exe.sha256
+      - name: Publicar
+        if: steps.versao.outputs.publicar == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.versao.outputs.tag }}
+        run: |
+          printf 'Instalador da Auditoria de Vendas para Windows.\n\nSHA-256: `%s`\n' "$(cut -d' ' -f1 instalador/TelecelBothSetup.exe.sha256)" > notas.md
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Auditoria de Vendas ${TAG#v}" --notes-file notas.md --latest \
+            instalador/TelecelBothSetup.exe instalador/TelecelBothSetup.exe.sha256
