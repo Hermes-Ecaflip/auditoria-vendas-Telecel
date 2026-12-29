@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Auditoria">
+<title>Auditoria de Vendas</title>
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="manifest" href="app.webmanifest" id="manifest">
+<link rel="stylesheet" href="celular.css">
+</head>
+<body>
+<header><img src="icone-192.png" alt="" width="36" height="36"><b>Auditoria de Vendas</b></header>
+<main>
+  <section class="card" id="status" data-state="wait" role="status">
+    <h1 id="title">Conectando...</h1>
+    <p id="text"></p>
+    <div class="bar" id="bar" hidden><i id="fill"></i></div>
+    <p class="small" id="detail"></p>
+  </section>
+  <section class="totals" id="totals" hidden>
+    <div class="ok"><b id="released">0</b><span>Aprovadas</span></div>
+    <div class="bad"><b id="error">0</b><span>Com erro</span></div>
+    <div class="wait"><b id="pending">0</b><span>Pendentes</span></div>
+  </section>
+  <section class="card" id="stores-card" hidden>
+    <h2>Por loja</h2>
+    <table><thead><tr><th>Loja</th><th class="ok">Aprov.</th><th class="bad">Erro</th><th class="wait">Pend.</th></tr></thead><tbody id="stores"></tbody></table>
+  </section>
+  <p class="small center" id="age"></p>
+  <section class="card install" id="install" hidden>
+    <p id="install-text"></p>
+    <button type="button" id="install-go" hidden>Criar ícone no celular</button>
+  </section>
+</main>
+<script src="celular.js"></script>
+</body>
+</html>
